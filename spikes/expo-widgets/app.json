@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "QR Widget Spike (expo-widgets)",
+    "slug": "qr-widget-spike-expo-widgets",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "android": {
+      "package": "org.hagicode.qrwidget.spike.expowidgets"
+    },
+    "plugins": [
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "QrWidget",
+              "displayName": "QR Widget",
+              "description": "Switch between QR codes",
+              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"] },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "widgets/QrWidget.tsx"
+              }
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}
