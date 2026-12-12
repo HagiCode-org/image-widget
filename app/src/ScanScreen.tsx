@@ -1,10 +1,11 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, scanFromURLAsync, useCameraPermissions } from 'expo-camera';
 import * as Clipboard from 'expo-clipboard';
+import * as ImagePicker from 'expo-image-picker';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { NAV_HEIGHT, TopBar } from './Chrome';
 import { ago, addScan, clearScans, hostOf, labelOf, linkOf, readScans, removeScan, type Scan } from './scanStore';
 import { t } from './strings';
@@ -27,6 +28,7 @@ export function ScanScreen({ theme, topInset, bottomInset, notify }: Props) {
   const [cameraKey, setCameraKey] = useState(0);
   const [cameraFailed, setCameraFailed] = useState(false);
   const locked = useRef(false);
+  const picking = useRef(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
 
@@ -58,10 +60,12 @@ export function ScanScreen({ theme, topInset, bottomInset, notify }: Props) {
     [notify],
   );
 
-  const onScanned = useCallback(
-    ({ data }: { data: string }) => {
-      if (locked.current || !data) return;
+  /** Take a decoded QR payload, from the camera or from a photo, and show it. A link holds before it opens. */
+  const accept = useCallback(
+    (data: string) => {
       locked.current = true;
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+      holdTimer.current = null;
       const link = linkOf(data);
       setScans((list) => addScan(list, data));
       setTorch(false);
@@ -79,6 +83,34 @@ export function ScanScreen({ theme, topInset, bottomInset, notify }: Props) {
     },
     [openLink],
   );
+
+  const onScanned = useCallback(
+    ({ data }: { data: string }) => {
+      if (locked.current || !data) return;
+      accept(data);
+    },
+    [accept],
+  );
+
+  /** Read a QR code from a picture in the photo library. The picture is only decoded, never kept or sent. */
+  const pickFromPhotos = async () => {
+    if (picking.current) return;
+    picking.current = true;
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: false, quality: 1 });
+      if (picked.canceled || !picked.assets[0]) return;
+      const found = await scanFromURLAsync(picked.assets[0].uri, ['qr']);
+      const data = found.find((code) => code.data)?.data;
+      if (!mounted.current) return;
+      if (data) accept(data);
+      else notify(t.photoNoCode);
+    } catch (error) {
+      console.log('[scan] photo scan failed', String(error));
+      if (mounted.current) notify(t.photoFailed);
+    } finally {
+      picking.current = false;
+    }
+  };
 
   const cancelHold = () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
@@ -171,6 +203,10 @@ export function ScanScreen({ theme, topInset, bottomInset, notify }: Props) {
           )}
         </View>
 
+        <View style={styles.actions}>
+          <Button theme={theme} label={t.fromPhotos} icon="images" onPress={() => void pickFromPhotos()} />
+        </View>
+
         {result ? (
           <ResultBadge
             theme={theme}
@@ -236,7 +272,7 @@ function Corners() {
   );
 }
 
-function Button({ theme, label, primary, onPress, icon }: { theme: Theme; label: string; primary?: boolean; onPress: () => void; icon?: 'copy' | 'open' }) {
+function Button({ theme, label, primary, onPress, icon }: { theme: Theme; label: string; primary?: boolean; onPress: () => void; icon?: IconName }) {
   const fg = primary ? theme.onPrimary : theme.ink;
   return (
     <Pressable
