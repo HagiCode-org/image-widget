@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import type { WithAndroidWidgetsParams } from 'react-native-android-widget';
+// Stamped by scripts/set-app-version.mjs in CI; the committed value is the local default.
+import release from './release.json';
 
 const widgetConfig: WithAndroidWidgetsParams = {
   widgets: [
@@ -21,12 +23,15 @@ const widgetConfig: WithAndroidWidgetsParams = {
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Image Widget',
-  slug: 'image-widget',
+  // Must equal the slug of the EAS project that extra.eas.projectId points to.
+  slug: 'imagewidget',
   // Brand icon: a stack of picture cards with the HagiCode cat mark (see assets/icon/).
   icon: './assets/icon/icon-master-v3-hagicode-1024.png',
-  version: '0.0.1',
+  version: release.version,
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
+  // Linked to the EAS project (eas init --id); eas-cli cannot write this into a dynamic config.
+  extra: { eas: { projectId: 'a8379b3e-b6b9-436f-9cfa-8fdd417ef5f8' } },
   // The package id and the store listing are undecided (see PRODUCT.md); this one is a working id.
   // The foreground is the full-bleed icon itself (opaque), so no launcher mask crops the cards.
   android: {
