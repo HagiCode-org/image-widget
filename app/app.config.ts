@@ -32,7 +32,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: 'automatic',
   // Linked to the EAS project (eas init --id); eas-cli cannot write this into a dynamic config.
   extra: { eas: { projectId: 'a8379b3e-b6b9-436f-9cfa-8fdd417ef5f8' } },
-  // The package id and the store listing are undecided (see PRODUCT.md); this one is a working id.
+  // The package id is decided and permanent once uploaded to Google Play (see PRODUCT.md); the EAS keystore is bound to it.
   // The foreground is the full-bleed icon itself (opaque), so no launcher mask crops the cards.
   android: {
     package: 'org.hagicode.imagewidget',
