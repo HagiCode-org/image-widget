@@ -1,6 +1,6 @@
 name: Release Stable
 
-# Builds the stable AAB (Google Play) and APK (sideload) when the draft created by release-dev.yml is published, and attaches it to
+# Builds the stable AAB (Google Play) and APK (sideload) with Gradle when the draft created by release-dev.yml is published, and attaches it to
 # that release. Publishing the draft in the GitHub UI is the manual step that starts this workflow.
 # workflow_dispatch rebuilds and re-attaches an existing stable tag (for example after a failed build).
 
@@ -47,27 +47,31 @@ jobs:
   build-aab:
     name: Build stable AAB
     needs: resolve
-    uses: ./.github/workflows/eas-android-build.yml
+    uses: ./.github/workflows/android-build.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
-      profile: production
       extension: aab
       artifact-name: stable-android-aab
     secrets:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   # The sideload build: an APK for people who install outside the store.
   build-apk:
     name: Build stable APK
     needs: resolve
-    uses: ./.github/workflows/eas-android-build.yml
+    uses: ./.github/workflows/android-build.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
-      profile: production-apk
       extension: apk
       artifact-name: stable-android-apk
     secrets:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   attach:
     name: Attach AAB and APK to release

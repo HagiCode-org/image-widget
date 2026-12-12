@@ -1,0 +1,128 @@
+name: Android Build
+
+# Reusable: stamps the version, runs `expo prebuild`, builds the signed Android APK or AAB with Gradle on this
+# runner (no EAS build quota) and uploads it as a workflow artifact.
+# Called by release-dev.yml (main) and release-stable.yml (published release).
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version to stamp into the app, X.Y.Z or X.Y.Z-dev.N
+        required: true
+        type: string
+      artifact-name:
+        description: Name of the uploaded workflow artifact
+        required: true
+        type: string
+      extension:
+        description: Build output to produce, apk (assembleRelease) or aab (bundleRelease)
+        required: false
+        default: apk
+        type: string
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ inputs.extension }} (android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Stamp version
+        run: node scripts/set-app-version.mjs "${{ inputs.version }}"
+
+      - name: Generate the Android project
+        env:
+          CI: '1'
+        run: pnpm run prebuild
+
+      - name: Restore the upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PATH: ${{ github.workspace }}/app/android/app/upload.keystore
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "${KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE_PATH}"
+          test -s "${KEYSTORE_PATH}"
+
+      - name: Build with Gradle
+        working-directory: app/android
+        env:
+          CI: '1'
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/app/android/app/upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXT: ${{ inputs.extension }}
+        run: |
+          set -euo pipefail
+          if [ "${EXT}" = "aab" ]; then
+            task=":app:bundleRelease"
+          else
+            task=":app:assembleRelease"
+          fi
+          ./gradlew "${task}" --no-daemon
+
+      - name: Collect the signed output
+        env:
+          VERSION: ${{ inputs.version }}
+          EXT: ${{ inputs.extension }}
+        run: |
+          set -euo pipefail
+          if [ "${EXT}" = "aab" ]; then
+            src="android/app/build/outputs/bundle/release/app-release.aab"
+          else
+            src="android/app/build/outputs/apk/release/app-release.apk"
+          fi
+          test -f "${src}"
+          mkdir -p dist
+          cp "${src}" "dist/image-widget-${VERSION}-android.${EXT}"
+
+      - name: Remove the keystore from the runner
+        if: always()
+        run: rm -f "${{ github.workspace }}/app/android/app/upload.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: app/dist/*.${{ inputs.extension }}
+          if-no-files-found: error

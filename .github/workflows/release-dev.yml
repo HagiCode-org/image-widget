@@ -1,7 +1,7 @@
 name: Release Dev (main)
 
 # On every push to main that touches the app: keep the next stable release drafted through
-# HagiCode-org/hagi-release-drafter, build a dev APK on EAS and publish it as the rolling
+# HagiCode-org/hagi-release-drafter, build a dev APK with Gradle on the runner and publish it as the rolling
 # pre-release tagged "dev". The dev tag is not semver on purpose: hagi-release-drafter ignores
 # non-semver tags, so dev builds never shift the next stable version.
 # Stable releases are built by release-stable.yml when you publish the draft.
@@ -12,7 +12,7 @@ on:
     paths:
       - 'app/**'
       - '.github/workflows/release-dev.yml'
-      - '.github/workflows/eas-android-build.yml'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
@@ -44,13 +44,15 @@ jobs:
   build:
     name: Build dev APK
     needs: draft
-    uses: ./.github/workflows/eas-android-build.yml
+    uses: ./.github/workflows/android-build.yml
     with:
       version: ${{ needs.draft.outputs.version }}-dev.${{ github.run_number }}
-      profile: preview
       artifact-name: dev-android
     secrets:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   publish-dev:
     name: Publish rolling dev pre-release
