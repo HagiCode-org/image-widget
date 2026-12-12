@@ -1,0 +1,80 @@
+name: Release Dev (main)
+
+# On every push to main that touches the app: keep the next stable release drafted through
+# HagiCode-org/hagi-release-drafter, build a dev APK on EAS and publish it as the rolling
+# pre-release tagged "dev". The dev tag is not semver on purpose: hagi-release-drafter ignores
+# non-semver tags, so dev builds never shift the next stable version.
+# Stable releases are built by release-stable.yml when you publish the draft.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/release-dev.yml'
+      - '.github/workflows/eas-android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-dev
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Draft next stable release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.draft.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - id: draft
+        uses: HagiCode-org/hagi-release-drafter@v0.6.1
+        with:
+          title-template: 'Image Widget v{version}'
+
+  build:
+    name: Build dev APK
+    needs: draft
+    uses: ./.github/workflows/eas-android-build.yml
+    with:
+      version: ${{ needs.draft.outputs.version }}-dev.${{ github.run_number }}
+      profile: preview
+      artifact-name: dev-android
+    secrets:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+  publish-dev:
+    name: Publish rolling dev pre-release
+    needs: [draft, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dev-android
+          path: dist
+
+      - name: Replace the dev pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.draft.outputs.version }}-dev.${{ github.run_number }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh release delete dev --cleanup-tag --yes 2>/dev/null || true
+          gh release create dev dist/*.apk \
+            --prerelease \
+            --target "${SHA}" \
+            --title "Dev build ${VERSION}" \
+            --notes "Automatic build of \`main\` at ${SHA}. Version ${VERSION}. Not a stable release; may be replaced at any time."

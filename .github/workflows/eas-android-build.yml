@@ -1,0 +1,104 @@
+name: EAS Android Build
+
+# Reusable: stamps the version, builds the Android APK on EAS and uploads it as a workflow artifact.
+# Called by release-dev.yml (main) and release-stable.yml (published release).
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version to stamp into the app, X.Y.Z or X.Y.Z-dev.N
+        required: true
+        type: string
+      profile:
+        description: EAS build profile from app/eas.json
+        required: true
+        type: string
+      artifact-name:
+        description: Name of the uploaded workflow artifact
+        required: true
+        type: string
+    secrets:
+      EXPO_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: EAS ${{ inputs.profile }} (android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Verify EAS prerequisites
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${EXPO_TOKEN}" ]; then
+            echo "::error::Repository secret EXPO_TOKEN is not set."
+            exit 1
+          fi
+
+      - name: Stamp version
+        run: node scripts/set-app-version.mjs "${{ inputs.version }}"
+
+      - name: Build with EAS
+        env:
+          CI: '1'
+          EAS_PROFILE: ${{ inputs.profile }}
+        run: |
+          set -euo pipefail
+          # --wait blocks until the cloud build ends; the CLI exits non-zero if the build fails.
+          eas build --platform android --profile "${EAS_PROFILE}" --non-interactive --wait --json > eas-android.json
+
+      - name: Download finished artifact
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          url="$(node -e '
+            const [build] = JSON.parse(require("fs").readFileSync("eas-android.json", "utf8"));
+            const url = build?.artifacts?.applicationArchiveUrl || build?.artifacts?.buildUrl;
+            if (build?.status !== "FINISHED" || !url) {
+              console.error("Build did not finish with an artifact: status=" + build?.status);
+              process.exit(1);
+            }
+            process.stdout.write(url);
+          ')"
+          mkdir -p dist
+          curl --fail --location --retry 3 --output "dist/image-widget-${VERSION}-android.apk" "${url}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: app/dist/*.apk
+          if-no-files-found: error
