@@ -9,6 +9,8 @@ import { BANDS, type Theme } from './theme';
 type Props = {
   theme: Theme;
   image: StoredImage | undefined;
+  position: number;
+  total: number;
   first: boolean;
   last: boolean;
   bottomInset: number;
@@ -21,7 +23,7 @@ type Props = {
 };
 
 /** Standard Material modal bottom sheet with the actions of one image. */
-export function ActionsSheet({ theme, image, first, last, bottomInset, onClose, onRename, onBand, onMove, onReplace, onRemove }: Props) {
+export function ActionsSheet({ theme, image, position, total, first, last, bottomInset, onClose, onRename, onBand, onMove, onReplace, onRemove }: Props) {
   const [label, setLabel] = useState('');
   useEffect(() => setLabel(image?.label ?? ''), [image?.id, image?.label]);
 
@@ -54,6 +56,7 @@ export function ActionsSheet({ theme, image, first, last, bottomInset, onClose, 
       <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={styles.dock}>
         <View style={[styles.sheet, { backgroundColor: theme.surface, paddingBottom: 16 + bottomInset }]}>
           <View style={[styles.handle, { backgroundColor: theme.outline }]} />
+          <Text style={[styles.where, { color: theme.ink }]}>{position >= 0 ? t.position(position + 1, total) : ''}</Text>
           <Text style={[styles.fieldLabel, { color: theme.muted }]}>{t.name}</Text>
           <TextInput
             value={label}
@@ -99,6 +102,7 @@ const styles = StyleSheet.create({
   dock: { flex: 1, justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 16, paddingTop: 12 },
   handle: { alignSelf: 'center', width: 32, height: 4, borderRadius: 2, marginBottom: 12 },
+  where: { fontSize: 16, fontWeight: '700' },
   fieldLabel: { fontSize: 13, fontWeight: '500', marginTop: 8, marginBottom: 4 },
   input: { minHeight: 52, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, fontSize: 16 },
   swatches: { flexDirection: 'row', marginBottom: 8 },

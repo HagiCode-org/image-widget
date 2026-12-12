@@ -53,6 +53,7 @@ export function Fab({ theme, label, disabled, busy, bottom, onPress }: FabProps)
       disabled={disabled || busy}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || busy, busy }}
+      android_ripple={{ color: 'rgba(255,255,255,0.24)', borderless: false }}
       style={[styles.fab, { bottom, backgroundColor: disabled ? theme.selected : theme.primary }]}
     >
       {busy ? <ActivityIndicator color={color} /> : <Icon name="plus" color={color} />}

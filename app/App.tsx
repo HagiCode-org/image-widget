@@ -48,6 +48,7 @@ function Screen() {
   const [busy, setBusy] = useState(false);
   const [snack, setSnack] = useState<Snack | null>(null);
   const snackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const snackHasUndo = useRef(false);
   const pending = useRef<Removed | null>(null);
 
   const count = state.images.length;
@@ -68,11 +69,15 @@ function Screen() {
 
   const show = useCallback((next: Snack | null, ms = 4000) => {
     if (snackTimer.current) clearTimeout(snackTimer.current);
+    // A snackbar that replaces the undo one ends the undo window: the removal becomes final.
+    if (snackHasUndo.current && next?.action !== t.undo) flush();
+    snackHasUndo.current = next?.action === t.undo;
     setSnack(next);
     if (next) {
       snackTimer.current = setTimeout(() => {
         setSnack(null);
         if (next.action) flush();
+        snackHasUndo.current = false;
       }, ms);
     }
   }, [flush]);
@@ -179,6 +184,8 @@ function Screen() {
       <ActionsSheet
         theme={theme}
         image={sheetImage}
+        position={sheetPosition}
+        total={count}
         first={sheetPosition <= 0}
         last={sheetPosition === count - 1}
         bottomInset={insets.bottom}

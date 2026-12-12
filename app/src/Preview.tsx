@@ -19,7 +19,7 @@ export function Preview({ theme, state, onStep }: Props) {
   const band = bandOf(image?.band);
   const uri = image ? readDataUri(image.id) : undefined;
   const tiny = layout === 'tiny';
-  const frameHeight = layout === 'wide' ? 148 : layout === 'tall' ? 232 : 112;
+  const frameHeight = layout === 'wide' ? 148 : layout === 'tall' ? 232 : 136;
 
   const arrow = (delta: -1 | 1) => (
     <Pressable
@@ -48,10 +48,10 @@ export function Preview({ theme, state, onStep }: Props) {
         <View
           style={[
             styles.frame,
-            { backgroundColor: theme.frame, height: frameHeight, width: tiny ? 112 : '100%', flexDirection: layout === 'tall' ? 'column' : 'row' },
+            { backgroundColor: theme.frame, height: frameHeight, width: tiny ? 136 : '100%', flexDirection: layout === 'wide' ? 'row' : 'column' },
           ]}
         >
-          {layout === 'tall' ? (
+          {layout !== 'wide' ? (
             <>
               <View style={styles.pictureBox}>{picture}</View>
               <View style={styles.arrowRow}>
