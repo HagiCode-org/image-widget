@@ -284,10 +284,21 @@ Each component is a band, a card or a control. The band is the identity; the car
 - **Band swatches:** Five 40 dp circles inside 56 dp touch areas. The selected swatch has a 3 dp Ink ring and a check glyph in the on-colour.
 - **Actions:** Rows of at least 56 dp with 16px text in Ink (500); the remove action is in the danger colour. Move up and move down are disabled (38 percent opacity) at the ends of the set.
 
+### Scan Window
+- **Shape:** 12 dp radius, 1 dp Edge outline, Launcher Black fill, no shadow; as wide as the content and at most 34 percent of the screen tall.
+- **Corner marks:** Four 32 dp round-cap marks in Badge Yellow, 3 dp stroke, inset 16 dp. They frame the view; the camera reads the whole window.
+- **Torch:** A 48 dp, 12 dp radius button centred at the bottom edge, 72 percent Ink fill with a white bolt; on, it fills Badge Yellow with an Ink bolt.
+- **Without the camera:** The window becomes a Card Stock panel with one sentence of reason and one pill action (Allow camera, Open settings or Try again).
+
+### Ink Label and Result Badge
+- **Ink Label:** Same geometry as the Band Label (6 dp radius, 28 dp minimum height) but filled with Ink and carrying the ground colour as text. Scanned items wear it, never a band: bands belong to the user's own images.
+- **Result Badge:** Card Stock, 12 dp radius, 1 dp Edge outline, 12 dp padding. Ink Label with the host (the part the system really opens, after any `name@`), the full content in Body, then 48 dp pill actions. A link holds for 1.5 seconds under the label "Opening host" with a Cancel action before it opens.
+- **Scan History Row:** 80 dp minimum, Ink Label, one content line, a Caption-size age line, and a 48 dp delete target. Newest first, at most ten; Clear all sits beside the "Recent scans" title in the danger colour.
+
 ### Navigation
-- **Style:** Card Stock bar with a 1 dp Edge top line, 80 dp plus bottom inset. Two destinations: Set (active) and Scan (disabled, "soon").
-- **Typography:** Caption (12px, 400) labels; the active label is 700 in Ink, the disabled one is Slate at 50 percent opacity.
-- **States:** The active destination sits on a 64 by 32 dp pill indicator filled with Navy Mist. The Scan destination is not pressable and announces "soon".
+- **Style:** Card Stock bar with a 1 dp Edge top line, 80 dp plus bottom inset. Two destinations: Set and Scan; system Back on Scan returns to Set.
+- **Typography:** Caption (12px, 400) labels; the active label is 700 in Ink, the other is Slate.
+- **States:** The active destination sits on a 64 by 32 dp pill indicator filled with Navy Mist; pressed lowers the item to 70 percent opacity (no ripple, which squared the pill on this device).
 
 ## Do's and Don'ts
 
