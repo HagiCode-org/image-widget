@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from './src/ActionsSheet';
 import { BadgeRow } from './src/BadgeRow';
-import { Fab, NAV_HEIGHT, NavBar, Snackbar, TopBar } from './src/Chrome';
+import { Fab, NAV_HEIGHT, NavBar, Snackbar, TopBar, type Tab } from './src/Chrome';
 import { PhotoWidget } from './src/ImageWidget';
 import { Preview } from './src/Preview';
+import { ScanScreen } from './src/ScanScreen';
 import {
   MAX_IMAGES,
   addImages,
@@ -45,6 +46,7 @@ function Screen() {
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<State>(() => readState());
   const [sheetId, setSheetId] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('set');
   const [busy, setBusy] = useState(false);
   const [snack, setSnack] = useState<Snack | null>(null);
   const snackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -142,45 +144,62 @@ function Screen() {
     );
   };
 
+  // System Back leaves Scan for the set; on the set it keeps its normal behaviour (leave the app).
+  useEffect(() => {
+    if (tab !== 'scan') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setTab('set');
+      return true;
+    });
+    return () => subscription.remove();
+  }, [tab]);
+
+  const notify = useCallback((message: string) => show({ message }, 3000), [show]);
   const fabBottom = NAV_HEIGHT + insets.bottom + 16;
 
   return (
     <View style={[styles.root, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
-      <TopBar theme={theme} title={t.title} subtitle={t.count(count, MAX_IMAGES)} topInset={insets.top} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 56 + 32 + 16 }]} keyboardShouldPersistTaps="handled">
-        {count === 0 ? (
-          <View style={styles.empty}>
-            <Text accessibilityRole="header" style={[styles.emptyTitle, { color: theme.ink }]}>
-              {t.emptyTitle}
-            </Text>
-            <Text style={[styles.step, { color: theme.ink }]}>1. {t.step1}</Text>
-            <Text style={[styles.step, { color: theme.ink }]}>2. {t.step2}</Text>
-          </View>
-        ) : (
-          <>
-            <Preview theme={theme} state={state} onStep={(delta) => apply(stepIndex(delta))} />
-            <View style={styles.list}>
-              {state.images.map((image, i) => (
-                <BadgeRow
-                  key={image.id}
-                  theme={theme}
-                  image={image}
-                  position={i}
-                  total={count}
-                  showing={image.id === showingId}
-                  onOpen={() => setSheetId(image.id)}
-                />
-              ))}
-            </View>
-            {full ? <Text style={[styles.note, { color: theme.muted }]}>{t.full(MAX_IMAGES)}</Text> : null}
-          </>
-        )}
-        <Text style={[styles.powered, { color: theme.muted }]}>{t.powered}</Text>
-      </ScrollView>
-      <NavBar theme={theme} bottomInset={insets.bottom} onScan={() => show({ message: t.scanSoon })} />
-      <Fab theme={theme} label={count ? t.add : t.choose} disabled={full} busy={busy} bottom={fabBottom} onPress={onAdd} />
-      {snack ? <Snackbar theme={theme} message={snack.message} action={snack.action} onAction={snack.onAction} bottom={fabBottom + 56 + 8} /> : null}
+      {tab === 'scan' ? (
+        <ScanScreen theme={theme} topInset={insets.top} bottomInset={insets.bottom} notify={notify} />
+      ) : (
+        <>
+          <TopBar theme={theme} title={t.title} subtitle={t.count(count, MAX_IMAGES)} topInset={insets.top} />
+          <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 56 + 32 + 16 }]} keyboardShouldPersistTaps="handled">
+            {count === 0 ? (
+              <View style={styles.empty}>
+                <Text accessibilityRole="header" style={[styles.emptyTitle, { color: theme.ink }]}>
+                  {t.emptyTitle}
+                </Text>
+                <Text style={[styles.step, { color: theme.ink }]}>1. {t.step1}</Text>
+                <Text style={[styles.step, { color: theme.ink }]}>2. {t.step2}</Text>
+              </View>
+            ) : (
+              <>
+                <Preview theme={theme} state={state} onStep={(delta) => apply(stepIndex(delta))} />
+                <View style={styles.list}>
+                  {state.images.map((image, i) => (
+                    <BadgeRow
+                      key={image.id}
+                      theme={theme}
+                      image={image}
+                      position={i}
+                      total={count}
+                      showing={image.id === showingId}
+                      onOpen={() => setSheetId(image.id)}
+                    />
+                  ))}
+                </View>
+                {full ? <Text style={[styles.note, { color: theme.muted }]}>{t.full(MAX_IMAGES)}</Text> : null}
+              </>
+            )}
+            <Text style={[styles.powered, { color: theme.muted }]}>{t.powered}</Text>
+          </ScrollView>
+          <Fab theme={theme} label={count ? t.add : t.choose} disabled={full} busy={busy} bottom={fabBottom} onPress={onAdd} />
+        </>
+      )}
+      <NavBar theme={theme} bottomInset={insets.bottom} tab={tab} onSelect={setTab} />
+      {snack ? <Snackbar theme={theme} message={snack.message} action={snack.action} onAction={snack.onAction} bottom={tab === 'scan' ? fabBottom : fabBottom + 56 + 8} /> : null}
       <ActionsSheet
         theme={theme}
         image={sheetImage}

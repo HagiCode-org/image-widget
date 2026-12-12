@@ -18,27 +18,30 @@ export function TopBar({ theme, title, subtitle, topInset }: { theme: Theme; tit
   );
 }
 
-export function NavBar({ theme, bottomInset, onScan }: { theme: Theme; bottomInset: number; onScan: () => void }) {
+export type Tab = 'set' | 'scan';
+
+function NavItem({ theme, label, icon, selected, onPress }: { theme: Theme; label: string; icon: 'images' | 'scan'; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.dest, pressed && { opacity: 0.7 }]}
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+    >
+      <View key={selected ? 'on' : 'off'} style={[styles.indicator, { backgroundColor: selected ? theme.selected : 'transparent' }]}>
+        <Icon name={icon} color={selected ? theme.ink : theme.muted} />
+      </View>
+      <Text style={[styles.navText, { color: selected ? theme.ink : theme.muted, fontWeight: selected ? '700' : '400' }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function NavBar({ theme, bottomInset, tab, onSelect }: { theme: Theme; bottomInset: number; tab: Tab; onSelect: (tab: Tab) => void }) {
   return (
     <View style={[styles.nav, { height: NAV_HEIGHT + bottomInset, paddingBottom: bottomInset, backgroundColor: theme.surface, borderTopColor: theme.outline }]}>
-      <View style={styles.dest} accessible accessibilityRole="tab" accessibilityState={{ selected: true }} accessibilityLabel={t.navSet}>
-        <View style={[styles.indicator, { backgroundColor: theme.selected }]}>
-          <Icon name="images" color={theme.ink} />
-        </View>
-        <Text style={[styles.navText, { color: theme.ink, fontWeight: '700' }]}>{t.navSet}</Text>
-      </View>
-      <Pressable
-        style={[styles.dest, { opacity: 0.5 }]}
-        onPress={onScan}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: false, disabled: true }}
-        accessibilityLabel={`${t.navScan}, ${t.scanSoon}`}
-      >
-        <View style={styles.indicator}>
-          <Icon name="scan" color={theme.muted} />
-        </View>
-        <Text style={[styles.navText, { color: theme.muted }]}>{t.navScan}</Text>
-      </Pressable>
+      <NavItem theme={theme} label={t.navSet} icon="images" selected={tab === 'set'} onPress={() => onSelect('set')} />
+      <NavItem theme={theme} label={t.navScan} icon="scan" selected={tab === 'scan'} onPress={() => onSelect('scan')} />
     </View>
   );
 }
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, marginTop: 2 },
   nav: { flexDirection: 'row', borderTopWidth: 1, paddingTop: 12 },
   dest: { flex: 1, alignItems: 'center', gap: 4, minHeight: 48 },
-  indicator: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  indicator: { width: 64, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   navText: { fontSize: 12 },
   fab: { position: 'absolute', right: 16, minHeight: 56, borderRadius: 16, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 12, elevation: 3 },
   fabText: { fontSize: 15, fontWeight: '600' },

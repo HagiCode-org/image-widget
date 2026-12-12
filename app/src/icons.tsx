@@ -13,6 +13,9 @@ const PATHS = {
   replace: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   check: 'M5 12l5 5 9-10',
+  torch: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  copy: 'M9 9h11v11H9zM5 15V4h10',
+  open: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 } as const;
 
 export type IconName = keyof typeof PATHS | 'more';
