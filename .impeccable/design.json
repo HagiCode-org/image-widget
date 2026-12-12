@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T03:55:01.116Z",
+  "title": "Design System: Image Widget",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(96.7% 0.008 91.5)",
+        "tonalRamp": [
+          "#0e0d0c",
+          "#2a2926",
+          "#494844",
+          "#6a6964",
+          "#8d8c88",
+          "#b2b1ae",
+          "#d5d4d3",
+          "#eeeeee"
+        ]
+      },
+      "card-stock": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "oklch(100.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0d0d0d",
+          "#292929",
+          "#484848",
+          "#696969",
+          "#8c8c8c",
+          "#b1b1b1",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.7% 0.010 276.5)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#28292c",
+          "#46474c",
+          "#67696f",
+          "#8b8c91",
+          "#b0b1b4",
+          "#d4d4d6",
+          "#eeeeef"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "oklch(45.5% 0.013 280.2)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#28292c",
+          "#46474d",
+          "#676870",
+          "#8b8c92",
+          "#b0b1b5",
+          "#d4d4d6",
+          "#eeeeef"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "oklch(84.1% 0.020 93.7)",
+        "tonalRamp": [
+          "#0e0d0a",
+          "#2b2923",
+          "#4a483e",
+          "#6c695d",
+          "#8f8c83",
+          "#b3b1ab",
+          "#d5d4d1",
+          "#efeeed"
+        ]
+      },
+      "conference-navy": {
+        "role": "primary",
+        "displayName": "Conference Navy",
+        "canonical": "oklch(38.6% 0.148 260.7)",
+        "tonalRamp": [
+          "#030c21",
+          "#0f2750",
+          "#204585",
+          "#3766b8",
+          "#678ccc",
+          "#98b2de",
+          "#c6d5ee",
+          "#e9eff9"
+        ]
+      },
+      "on-band": {
+        "role": "neutral",
+        "displayName": "On Band (white)",
+        "canonical": "oklch(100.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0d0d0d",
+          "#292929",
+          "#484848",
+          "#696969",
+          "#8c8c8c",
+          "#b1b1b1",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "navy-mist": {
+        "role": "neutral",
+        "displayName": "Navy Mist",
+        "canonical": "oklch(91.7% 0.025 263.3)",
+        "tonalRamp": [
+          "#0b0d11",
+          "#252930",
+          "#424853",
+          "#626977",
+          "#878c97",
+          "#adb1b9",
+          "#d2d4d8",
+          "#edeef0"
+        ]
+      },
+      "signal-red-deep": {
+        "role": "danger",
+        "displayName": "Signal Red Deep",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#200202",
+          "#4f0c08",
+          "#831b15",
+          "#b6342a",
+          "#cd6c5f",
+          "#e19d93",
+          "#f1cac3",
+          "#faeae8"
+        ]
+      },
+      "launcher-black": {
+        "role": "neutral",
+        "displayName": "Launcher Black",
+        "canonical": "oklch(17.8% 0.000 0.0)",
+        "tonalRamp": [
+          "#0d0d0d",
+          "#292929",
+          "#484848",
+          "#696969",
+          "#8c8c8c",
+          "#b1b1b1",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "ink-ground": {
+        "role": "neutral",
+        "displayName": "Ink Ground",
+        "canonical": "oklch(19.7% 0.010 276.5)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#28292c",
+          "#46474c",
+          "#67696f",
+          "#8b8c91",
+          "#b0b1b4",
+          "#d4d4d6",
+          "#eeeeef"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "oklch(24.0% 0.014 272.8)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#27292d",
+          "#46474e",
+          "#666971",
+          "#8a8c92",
+          "#afb1b5",
+          "#d3d4d6",
+          "#eeeeef"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "oklch(95.2% 0.010 93.6)",
+        "tonalRamp": [
+          "#0e0d0c",
+          "#2a2926",
+          "#494843",
+          "#6a6963",
+          "#8d8c88",
+          "#b2b1ae",
+          "#d5d4d2",
+          "#efeeee"
+        ]
+      },
+      "slate-dark": {
+        "role": "neutral",
+        "displayName": "Slate Dark",
+        "canonical": "oklch(77.2% 0.010 286.2)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#28282b",
+          "#47474c",
+          "#68686e",
+          "#8c8c90",
+          "#b1b1b4",
+          "#d4d4d6",
+          "#eeeeef"
+        ]
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge Dark",
+        "canonical": "oklch(35.8% 0.017 276.5)",
+        "tonalRamp": [
+          "#0d0d10",
+          "#27292e",
+          "#46474f",
+          "#666873",
+          "#8a8c94",
+          "#afb1b6",
+          "#d3d4d7",
+          "#eeeef0"
+        ]
+      },
+      "badge-yellow": {
+        "role": "primary",
+        "displayName": "Badge Yellow",
+        "canonical": "oklch(87.2% 0.166 90.2)",
+        "tonalRamp": [
+          "#140c00",
+          "#342700",
+          "#594500",
+          "#806508",
+          "#a88827",
+          "#c4af77",
+          "#dfd4b5",
+          "#f3eee2"
+        ]
+      },
+      "ink-on-yellow": {
+        "role": "neutral",
+        "displayName": "Ink On Yellow",
+        "canonical": "oklch(19.7% 0.010 276.5)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#28292c",
+          "#46474c",
+          "#67696f",
+          "#8b8c91",
+          "#b0b1b4",
+          "#d4d4d6",
+          "#eeeeef"
+        ]
+      },
+      "night-mist": {
+        "role": "neutral",
+        "displayName": "Night Mist",
+        "canonical": "oklch(33.4% 0.049 269.5)",
+        "tonalRamp": [
+          "#0b0d14",
+          "#232837",
+          "#3f475d",
+          "#5e6884",
+          "#838ca2",
+          "#abb1c0",
+          "#d1d4dd",
+          "#edeef2"
+        ]
+      },
+      "dusk-danger": {
+        "role": "danger",
+        "displayName": "Dusk Danger",
+        "canonical": "oklch(83.8% 0.089 26.8)",
+        "tonalRamp": [
+          "#180807",
+          "#3e1f1c",
+          "#683833",
+          "#93554f",
+          "#af7e78",
+          "#cba8a3",
+          "#e3cfcc",
+          "#f4eceb"
+        ]
+      },
+      "launcher-black-dark": {
+        "role": "neutral",
+        "displayName": "Launcher Black (dark)",
+        "canonical": "oklch(15.1% 0.004 285.9)",
+        "tonalRamp": [
+          "#0d0d0e",
+          "#29292a",
+          "#474749",
+          "#69696b",
+          "#8c8c8e",
+          "#b1b1b2",
+          "#d4d4d5",
+          "#eeeeef"
+        ]
+      },
+      "band-red": {
+        "role": "accent",
+        "displayName": "Signal Red (band)",
+        "canonical": "oklch(58.8% 0.190 30.1)",
+        "tonalRamp": [
+          "#210201",
+          "#510803",
+          "#86150a",
+          "#b92e1f",
+          "#d1695a",
+          "#e49c8f",
+          "#f3c9c2",
+          "#fbeae7"
+        ]
+      },
+      "band-green": {
+        "role": "accent",
+        "displayName": "Field Green (band)",
+        "canonical": "oklch(51.9% 0.109 158.2)",
+        "tonalRamp": [
+          "#011208",
+          "#06321d",
+          "#105536",
+          "#277a52",
+          "#629b7a",
+          "#96bba5",
+          "#c6dacd",
+          "#e9f1ec"
+        ]
+      },
+      "band-violet": {
+        "role": "accent",
+        "displayName": "Violet Lanyard (band)",
+        "canonical": "oklch(46.9% 0.152 301.7)",
+        "tonalRamp": [
+          "#11071e",
+          "#311c4b",
+          "#54347c",
+          "#7951ad",
+          "#987cc3",
+          "#b9a7d8",
+          "#d8cfea",
+          "#f0ecf7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen title only (\"My set\")."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "Empty-state title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Preview band header name, one line."
+      },
+      "label-bold": {
+        "displayName": "Label Bold",
+        "purpose": "Name inside a band label on a list row."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Extended add button label."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Empty-state steps and sheet name field."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Subtitle and full-set note."
+      },
+      "label-md": {
+        "displayName": "Label Medium",
+        "purpose": "Segment labels and preview position."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Row metadata line and field labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Navigation labels and attribution footer."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fab-lift",
+        "value": "elevation: 3 (Android dp)",
+        "purpose": "Platform lift on the extended add button only; the only shadow in the build. Cards and rows carry none."
+      }
+    ],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Add Images Button",
+      "kind": "button",
+      "refersTo": "fab-primary",
+      "description": "Extended add action, bottom right above the navigation bar.",
+      "html": "<button class=\"ds-fab\">+ Add images</button>",
+      "css": ".ds-fab { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border: none; border-radius: 16px; background: #0b3d91; color: #ffffff; font: 600 15px/1.2 Roboto, system-ui, sans-serif; box-shadow: 0 1px 3px rgba(20,21,26,0.25); cursor: pointer; } .ds-fab:active { background: #0a3581; } .ds-fab:focus-visible { outline: 2px solid #14151a; outline-offset: 2px; } .ds-fab:disabled { background: #dbe4f5; color: #55565e; box-shadow: none; cursor: default; }"
+    },
+    {
+      "name": "Band Label",
+      "kind": "custom",
+      "refersTo": "band-label",
+      "description": "Filled name block in the image's band colour; the signature move that ties a row to the preview header.",
+      "html": "<span class=\"ds-band ds-band-navy\">Poster (test)</span>",
+      "css": ".ds-band { display: inline-flex; align-items: center; min-height: 28px; max-width: 100%; padding: 0 10px; border-radius: 6px; font: 700 15px/1.2 Roboto, system-ui, sans-serif; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-band-navy { background: #0b3d91; } .ds-band-red { background: #d6402f; } .ds-band-yellow { background: #ffcf33; color: #14151a; } .ds-band-green { background: #1e7b50; } .ds-band-violet { background: #6b3fa0; }"
+    },
+    {
+      "name": "Badge Row",
+      "kind": "card",
+      "refersTo": "badge-row",
+      "description": "One image in the set: thumbnail, band label, meta line, action target. Showing badge has a 2 dp ink border.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-thumb\"></div><div class=\"ds-body\"><span class=\"ds-band ds-band-navy\">Image 5</span><span class=\"ds-meta\">5. 960×600 · 13 KB</span></div><span class=\"ds-more\" aria-hidden=\"true\">&#8942;</span></div>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #cfcbbd; border-radius: 12px; } .ds-row.ds-showing { border: 2px solid #14151a; } .ds-thumb { width: 72px; height: 72px; border-radius: 8px; background: #111111; flex: none; } .ds-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; } .ds-meta { font: 400 13px/1.3 Roboto, system-ui, sans-serif; color: #55565e; } .ds-more { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #55565e; font-size: 24px; flex: none; } .ds-row:active { background: #dbe4f5; }"
+    },
+    {
+      "name": "Layout Segment",
+      "kind": "chip",
+      "refersTo": "segment-selected",
+      "description": "Wide / Tall / Tiny switch under the preview; selected segment fills with navy mist and shows a check.",
+      "html": "<div class=\"ds-segs\"><span class=\"ds-seg ds-seg-on\">&#10003; Wide</span><span class=\"ds-seg\">Tall</span><span class=\"ds-seg\">Tiny</span></div>",
+      "css": ".ds-segs { display: flex; gap: 8px; } .ds-seg { flex: 1; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #cfcbbd; border-radius: 24px; background: transparent; color: #14151a; font: 500 14px/1.2 Roboto, system-ui, sans-serif; cursor: pointer; } .ds-seg-on { background: #dbe4f5; } .ds-seg:focus-visible { outline: 2px solid #14151a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Preview Arrow",
+      "kind": "button",
+      "refersTo": "arrow-button",
+      "description": "Round 48 dp previous and next controls over the widget frame.",
+      "html": "<button class=\"ds-arrow\" aria-label=\"Next\">&#8250;</button>",
+      "css": ".ds-arrow { width: 48px; height: 48px; border: none; border-radius: 24px; background: transparent; color: #ffffff; font-size: 26px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .ds-arrow:active { background: rgba(255,255,255,0.16); } .ds-arrow:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lanyard Badge",
+    "overview": "Every image in the set is a conference badge: white card stock, one thin ink-grey edge, a coloured band across the top that names the holder before anyone reads the face, and the image itself at its real aspect. The app is the place where a person picks, names, orders and swaps those badges, and it always shows the one the home-screen widget shows right now, so the preview comes before the list and every action sits next to the result it changes. It refuses the photo-grid-with-a-floating-button layout of a gallery app.",
+    "keyCharacteristics": [
+      "One identity colour per image, shown as a filled label block, never as a stripe.",
+      "Flat surfaces: 1 dp edges, no shadow on cards or rows.",
+      "Single-column list with the live preview above it and the add action below.",
+      "Roboto (Android system face) in bold names and regular meta; no letter-spacing, no uppercase.",
+      "Light scheme on paper and white card stock; dark scheme on ink-blue ground with the same bands."
+    ],
+    "rules": [
+      {
+        "name": "The One Band Rule",
+        "body": "Each image has exactly one band colour. The same band fills its label in the list and the header of the preview, and it is the only colour that names that image.",
+        "section": "colors"
+      },
+      {
+        "name": "The Band Text Rule",
+        "body": "Text on a band is white, except on Badge Yellow, where it is Ink On Yellow. No band carries grey or tinted text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sharp Steps Rule",
+        "body": "Hierarchy comes from size and weight only. No letter-spacing and no uppercase appear anywhere in the build; a new label that needs emphasis takes a heavier weight, not a tracked capital.",
+        "section": "typography"
+      },
+      {
+        "name": "The Outline Not Shadow Rule",
+        "body": "Surfaces rest on a 1 dp edge line. The add button is the only object that lifts, and no other control takes a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Badge Corner Rule",
+        "body": "Badge cards are 12 dp everywhere. Corners go to 16 dp only on the widget frame and the add button, and to pill or 28 dp only on controls and the sheet.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do fill each image's band with its colour and repeat the same band in the list label and the preview header.",
+      "Do keep every tappable element at 48 dp or more, and the add button and sheet rows at 56 dp.",
+      "Do keep images at their real aspect ratio (contain) on the Launcher Black frame, unfiltered and untinted.",
+      "Do use the Android system face (Roboto) at the sizes in the hierarchy; set weight, not tracking or case, for emphasis.",
+      "Do give cards and rows a 1 dp Edge outline and let the showing badge change its outline to 2 dp Ink.",
+      "Do show the \"Powered by HagiCode\" line at Caption size in the app footer only."
+    ],
+    "donts": [
+      "Don't replace a band fill with an edge stripe or a coloured left border.",
+      "Don't put letter-spacing or all-capitals on a label, a kicker or a button.",
+      "Don't put shadows on cards, rows or the preview card; the add button's platform lift is the only exception.",
+      "Don't use a brand typeface; the build deliberately takes the system face.",
+      "Don't put the \"Powered by HagiCode\" attribution on the widget.",
+      "Don't filter, tint or crop an image to fit the band or the frame."
+    ]
+  }
+}
