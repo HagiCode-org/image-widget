@@ -1,6 +1,6 @@
 name: EAS Android Build
 
-# Reusable: stamps the version, builds the Android APK on EAS and uploads it as a workflow artifact.
+# Reusable: stamps the version, builds the Android APK or AAB on EAS and uploads it as a workflow artifact.
 # Called by release-dev.yml (main) and release-stable.yml (published release).
 
 on:
@@ -17,6 +17,11 @@ on:
       artifact-name:
         description: Name of the uploaded workflow artifact
         required: true
+        type: string
+      extension:
+        description: File extension of the build output, apk or aab (must match the profile's buildType)
+        required: false
+        default: apk
         type: string
     secrets:
       EXPO_TOKEN:
@@ -83,6 +88,7 @@ jobs:
       - name: Download finished artifact
         env:
           VERSION: ${{ inputs.version }}
+          EXT: ${{ inputs.extension }}
         run: |
           set -euo pipefail
           url="$(node -e '
@@ -95,10 +101,10 @@ jobs:
             process.stdout.write(url);
           ')"
           mkdir -p dist
-          curl --fail --location --retry 3 --output "dist/image-widget-${VERSION}-android.apk" "${url}"
+          curl --fail --location --retry 3 --output "dist/image-widget-${VERSION}-android.${EXT}" "${url}"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact-name }}
-          path: app/dist/*.apk
+          path: app/dist/*.${{ inputs.extension }}
           if-no-files-found: error

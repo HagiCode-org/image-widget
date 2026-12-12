@@ -1,6 +1,6 @@
 name: Release Stable
 
-# Builds the stable APK when the draft created by release-dev.yml is published, and attaches it to
+# Builds the stable AAB (Google Play) and APK (sideload) when the draft created by release-dev.yml is published, and attaches it to
 # that release. Publishing the draft in the GitHub UI is the manual step that starts this workflow.
 # workflow_dispatch rebuilds and re-attaches an existing stable tag (for example after a failed build).
 
@@ -43,32 +43,48 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-  build:
-    name: Build stable APK
+  # The store build: an AAB for Google Play, signed with the upload key.
+  build-aab:
+    name: Build stable AAB
     needs: resolve
     uses: ./.github/workflows/eas-android-build.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
       profile: production
-      artifact-name: stable-android
+      extension: aab
+      artifact-name: stable-android-aab
+    secrets:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+  # The sideload build: an APK for people who install outside the store.
+  build-apk:
+    name: Build stable APK
+    needs: resolve
+    uses: ./.github/workflows/eas-android-build.yml
+    with:
+      version: ${{ needs.resolve.outputs.version }}
+      profile: production-apk
+      extension: apk
+      artifact-name: stable-android-apk
     secrets:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
   attach:
-    name: Attach APK to release
-    needs: [resolve, build]
+    name: Attach AAB and APK to release
+    needs: [resolve, build-aab, build-apk]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: stable-android
+          pattern: stable-android-*
           path: dist
+          merge-multiple: true
 
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.resolve.outputs.tag }}
-        run: gh release upload "${TAG}" dist/*.apk --clobber
+        run: gh release upload "${TAG}" dist/*.aab dist/*.apk --clobber
