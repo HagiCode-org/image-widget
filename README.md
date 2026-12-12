@@ -26,7 +26,7 @@ Anyone who has to show a specific image to another person, quickly and in person
 - **Resizable widget.** The layout adapts to the size you give it (wide, tall or square, tiny), and images keep their aspect ratio so codes stay scannable.
 - **Names and colour bands.** Give each image a name and a colour band so you can tell them apart at a glance; reorder, replace or remove images from the edit sheet.
 - **Your images stay on your phone.** Images are downscaled on the device and stored in the app's own storage.
-- **QR scanner.** A second tab opens the camera to read someone else's QR code, with a list of your last 10 scans. A scanned web link shows its host and opens after a short hold, with a Cancel button; anything else is shown as text and never opened. Images from the camera are not saved or sent anywhere.
+- **QR scanner.** A second tab opens the camera to read someone else's QR code, with a list of your last 10 scans. A scanned web link shows its host and opens after a short hold, with a Cancel button; anything else is shown as text and never opened. You can also pick a picture of a QR code from your photo library. Pictures from the camera or the library are only decoded, never saved or sent anywhere.
 - **English and Chinese**, following the device language, plus light and dark themes.
 
 ## Get it
