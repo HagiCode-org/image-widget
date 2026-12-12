@@ -44,7 +44,8 @@ Constraints confirmed by the owner:
 
 - Open source, Apache-2.0 (`LICENSE`, `NOTICE`), published under HagiCode-org.
 - The app must display "Powered by HagiCode" attribution information. Where and how it appears is undecided.
-- Store listing is a future consideration. The store, the final product name and the package id are undecided.
+- Store listing is a future consideration. The target store is Google Play. The final product name is undecided.
+- The Android package id is decided: `org.hagicode.imagewidget`. It is permanent once uploaded to Google Play; do not change it. The EAS keystore is bound to it.
 
 Not confirmed, so not a constraint: Android as the only platform forever, offline-only or no-network behavior, and privacy or analytics policy. Future work must ask before assuming them.
 
