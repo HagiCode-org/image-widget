@@ -20,6 +20,19 @@ const widgetConfig: WithAndroidWidgetsParams = {
   ],
 };
 
+// Android versionCode from the version: X.Y.Z -> XXYYZZ99, X.Y.Z-dev.N -> XXYYZZNN (N < 99).
+// Stable builds always outrank the dev builds of the same version, and both stay above the
+// last EAS-issued versionCode (4). Expects X, Y and Z each below 100.
+function versionCodeFor(version: string): number {
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?$/.exec(version);
+  if (!match) throw new Error(`Unsupported version for versionCode: ${version}`);
+  const [major, minor, patch] = match.slice(1, 4).map(Number);
+  const isDev = match[4] !== undefined;
+  const build = isDev ? Number(match[4]) : 99;
+  if (minor > 99 || patch > 99 || (isDev && build > 98)) throw new Error(`versionCode range exceeded for version: ${version}`);
+  return major * 1_000_000 + minor * 10_000 + patch * 100 + build;
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Image Widget',
@@ -36,11 +49,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // The foreground is the full-bleed icon itself (opaque), so no launcher mask crops the cards.
   android: {
     package: 'org.hagicode.imagewidget',
+    versionCode: versionCodeFor(release.version),
     adaptiveIcon: { foregroundImage: './assets/icon/icon-master-v3-hagicode-1024.png', backgroundColor: '#0080FF' },
   },
   plugins: [
     ['react-native-android-widget', widgetConfig],
     'expo-image-picker',
+    // Signs release builds with the CI upload keystore; see plugins/with-release-signing.js.
+    './plugins/with-release-signing',
     // The scanner needs the camera only; no microphone.
     ['expo-camera', { cameraPermission: 'Image Widget uses the camera to scan QR codes. Images are not saved or sent anywhere.', recordAudioAndroid: false }],
   ],
