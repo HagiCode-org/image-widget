@@ -1,0 +1,114 @@
+# Builds the Image Widget Android APK on the runner `controller-android` (label local-android: a container on
+# the local machine, Ubuntu 24.04-class image with JDK 21, Node 24, Android SDK 36, NDK 27, 16 cores, 20 GB cap,
+# host mode, no Docker) and publishes it as a Gitea Generic Package `image-widget-android`, version
+# <base>-dev.<run number>. Manual only. It mirrors .github/workflows/android-build.yml (typecheck, stamp version,
+# `expo prebuild`, Gradle `assembleRelease`) without GitHub Actions' artifact upload.
+#
+# Signing: when the Gitea secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
+# ANDROID_KEY_PASSWORD are set (repository, user or organization level), the APK is signed with the upload keystore
+# (app/plugins/with-release-signing.js reads ANDROID_KEYSTORE_PATH). Without them the plugin leaves the template's
+# debug signing in place: the APK installs by sideloading but is not the release build. The summary line in
+# BUILD-INFO.txt says which one was built. The keystore never leaves the job: it is removed at the end.
+#
+# The organization secret PACKAGE_TOKEN (write:package) uploads; the job token only clones.
+# Guide: localcool/references/package-artifacts.md
+name: android-apk
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        required: false
+        default: main
+      base_version:
+        description: X.Y.Z the dev build is numbered from (the stamp is X.Y.Z-dev.<run number>)
+        required: false
+        default: "0.1.0"
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: local-android
+    timeout-minutes: 90
+    steps:
+      - name: Build and publish
+        env:
+          PACKAGE: image-widget-android
+          CLONE_TOKEN: ${{ github.token }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+          # Packages go to the user newbe36524 (cleanup rule: newest 25 per package); the token belongs to
+          # that user. The repository owner here is an organization, which cannot log in.
+          OWNER: newbe36524
+          REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REF: ${{ inputs.ref }}
+          BASE_VERSION: ${{ inputs.base_version }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          CI: "1"
+        run: |
+          set -eu
+          nas="${GITEA_INSTANCE_URL:-http://192.168.50.148:30500}"
+          [ -n "$PACKAGE_TOKEN" ] || { echo "secret PACKAGE_TOKEN is empty"; exit 1; }
+
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          git clone -q "http://x-access-token:${CLONE_TOKEN}@${nas#http://}/${REPO}.git" src
+          cd src
+          git checkout -q "${REF:-main}"
+          sha=$(git rev-parse HEAD)
+          echo "building ${sha}"
+          cd app
+
+          # pnpm at the version app/package.json pins (the image's corepack shim cannot download it).
+          pnpm_version=$(node -p "(require('./package.json').packageManager||'pnpm@10').split('@')[1].split('+')[0]")
+          npm install --prefix "$work/tools" "pnpm@${pnpm_version}" >/dev/null
+          export PATH="$work/tools/node_modules/.bin:$PATH"
+          pnpm -v
+
+          version="${BASE_VERSION:-0.1.0}-dev.${RUN_NUMBER}"
+          pnpm install --frozen-lockfile
+          pnpm run typecheck
+          node scripts/set-app-version.mjs "$version"
+          pnpm run prebuild
+
+          signing=debug
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            signing=release
+            umask 077
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/upload.keystore
+            test -s android/app/upload.keystore
+            export ANDROID_KEYSTORE_PATH="$PWD/android/app/upload.keystore"
+            # the keystore is inside $work, which the EXIT trap above removes
+          fi
+          echo "signing: ${signing}"
+          (cd android && ./gradlew :app:assembleRelease --no-daemon)
+
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$apk"
+          name="image-widget-${version}-android-${signing}.apk"
+          cp "$apk" "$work/$name"
+          cd "$work"
+          printf 'repo=%s\ncommit=%s\nversion=%s\nsigning=%s\nbuilt=%s\n' "$REPO" "$sha" "$version" "$signing" "$(date -u +%FT%TZ)" > BUILD-INFO.txt
+          sha256sum "$name" > SHA256SUMS
+          cat SHA256SUMS BUILD-INFO.txt
+          ls -l "$name"
+
+          base_url="${nas}/api/packages/${OWNER}/generic/${PACKAGE}/${version}"
+          for f in "$name" SHA256SUMS BUILD-INFO.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
+              --user "${OWNER}:${PACKAGE_TOKEN}" --upload-file "$f" "${base_url}/${f}")
+            echo "PUT ${f}: HTTP ${code}"
+            [ "$code" = 201 ] || { echo "upload failed (401/403: PACKAGE_TOKEN missing or wrong scope; 409: file exists)"; exit 1; }
+          done
+
+          # Download back anonymously and compare the checksum.
+          curl -fsS "${base_url}/${name}" | sha256sum | cut -d' ' -f1 > got.txt
+          grep " ${name}\$" SHA256SUMS | cut -d' ' -f1 | diff - got.txt && echo "round trip ok: ${base_url}"
