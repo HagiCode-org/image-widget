@@ -1,7 +1,7 @@
 # Builds the Image Widget Android APK on the runner `controller-android` (label local-android: a container on
 # the local machine, Ubuntu 24.04-class image with JDK 21, Node 24, Android SDK 36, NDK 27, 16 cores, 20 GB cap,
 # host mode, no Docker) and publishes it as a Gitea Generic Package `image-widget-android`, version
-# <base>-dev.<run number>. Manual only. The app itself is stamped <base>-dev.<run number mod 99> (versionCode limit). It mirrors .github/workflows/android-build.yml (typecheck, stamp version,
+# <base>-dev.<run number>. Runs on every push to main and can also be started by hand. The app itself is stamped <base>-dev.<run number mod 99> (versionCode limit). It mirrors .github/workflows/android-build.yml (typecheck, stamp version,
 # `expo prebuild`, Gradle `assembleRelease`) without GitHub Actions' artifact upload.
 #
 # Signing: when the Gitea secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
@@ -15,6 +15,8 @@
 name: android-apk
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       ref:
