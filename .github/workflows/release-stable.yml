@@ -1,7 +1,8 @@
 name: Release Stable
 
 # Builds the stable AAB (Google Play) and APK (sideload) with Gradle when the draft created by release-dev.yml is published, and attaches it to
-# that release. Publishing the draft in the GitHub UI is the manual step that starts this workflow.
+# that release, and uploads the AAB to Google Play (publish-play, needs the PLAY_SERVICE_ACCOUNT_JSON secret).
+# Publishing the draft in the GitHub UI is the manual step that starts this workflow.
 # workflow_dispatch rebuilds and re-attaches an existing stable tag (for example after a failed build).
 
 on:
@@ -72,6 +73,50 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+  # Uploads the AAB to Google Play. It runs next to `attach`, so a Play failure never blocks the GitHub release assets.
+  # Needs the PLAY_SERVICE_ACCOUNT_JSON secret; without it the job only prints a notice and passes.
+  # The track and the release status come from repository variables (Settings > Secrets and variables > Actions > Variables):
+  #   PLAY_TRACK           internal (default), alpha, beta or production
+  #   PLAY_RELEASE_STATUS  draft (default), completed, inProgress or halted
+  # Until the app has passed its first Play review, Play accepts only `draft` releases through the API.
+  publish-play:
+    name: Upload AAB to Google Play
+    needs: [resolve, build-aab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      HAS_PLAY_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - name: Skip when Play credentials are not configured
+        if: env.HAS_PLAY_CREDENTIALS != 'true'
+        run: echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set, skipping the Google Play upload."
+
+      # The checkout supplies distribution/whatsnew; it must match the tag being released.
+      - uses: actions/checkout@v6
+        if: env.HAS_PLAY_CREDENTIALS == 'true'
+        with:
+          ref: refs/tags/${{ needs.resolve.outputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        if: env.HAS_PLAY_CREDENTIALS == 'true'
+        with:
+          name: stable-android-aab
+          path: dist
+
+      - uses: r0adkll/upload-google-play@v1
+        if: env.HAS_PLAY_CREDENTIALS == 'true'
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: org.hagicode.imagewidget
+          releaseFiles: dist/*.aab
+          releaseName: ${{ needs.resolve.outputs.version }}
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          whatsNewDirectory: distribution/whatsnew
 
   attach:
     name: Attach AAB and APK to release

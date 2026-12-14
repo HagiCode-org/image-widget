@@ -15,7 +15,8 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 - `spikes/`: throwaway Expo prototypes that tested the widget approach, with results in `spikes/README.md`. CI does not build them. Do not import from them into `app/`.
 - `PRODUCT.md`, `DESIGN.md`: product intent and visual design. Read them before a UI change.
 - `docs/screenshots/`: images referenced by `README.md`.
-- `.github/workflows/`: `android-build.yml` (reusable Android build), `release-dev.yml` (rolling `dev` pre-release on pushes to `main` that touch `app/`), `release-stable.yml` (runs when a release is published).
+- `.github/workflows/`: `android-build.yml` (reusable Android build), `release-dev.yml` (rolling `dev` pre-release on pushes to `main` that touch `app/`), `release-stable.yml` (runs when a release is published; builds the AAB and APK, attaches them to the release and uploads the AAB to Google Play when the `PLAY_SERVICE_ACCOUNT_JSON` secret is set).
+- `distribution/whatsnew/`: Play "What's new" text, `whatsnew-en-US` and `whatsnew-zh-CN`, at most 500 characters each. `release-stable.yml` uploads the copy at the release tag, so update both files before you tag a stable release.
 - `.gitea/workflows/android-apk.yml`: manual (`workflow_dispatch`) APK build on the `local-android` runner. It publishes a Gitea Generic Package `image-widget-android`, version `<base>-dev.<run number>`.
 - `.gitea/workflows/sync-main.yml`: keeps GitHub's `main` equal to the local `main`, fast-forward only.
 
