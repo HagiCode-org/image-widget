@@ -1,7 +1,7 @@
 # Builds the Image Widget Android APK on the runner `controller-android` (label local-android: a container on
 # the local machine, Ubuntu 24.04-class image with JDK 21, Node 24, Android SDK 36, NDK 27, 16 cores, 20 GB cap,
 # host mode, no Docker) and publishes it as a Gitea Generic Package `image-widget-android`, version
-# <base>-dev.<run number>. Manual only. It mirrors .github/workflows/android-build.yml (typecheck, stamp version,
+# <base>-dev.<run number>. Manual only. The app itself is stamped <base>-dev.<run number mod 99> (versionCode limit). It mirrors .github/workflows/android-build.yml (typecheck, stamp version,
 # `expo prebuild`, Gradle `assembleRelease`) without GitHub Actions' artifact upload.
 #
 # Signing: when the Gitea secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
@@ -24,7 +24,7 @@ on:
       base_version:
         description: X.Y.Z the dev build is numbered from (the stamp is X.Y.Z-dev.<run number>)
         required: false
-        default: "0.1.0"
+        default: "0.0.1"
 
 concurrency:
   group: android-apk
@@ -73,10 +73,13 @@ jobs:
           export PATH="$work/tools/node_modules/.bin:$PATH"
           pnpm -v
 
-          version="${BASE_VERSION:-0.1.0}-dev.${RUN_NUMBER}"
+          # app.config.ts derives the Android versionCode from X.Y.Z-dev.N and refuses N above 98, so the stamp
+          # wraps the run number; the package version keeps the full run number and stays unique.
+          version="${BASE_VERSION:-0.0.1}-dev.${RUN_NUMBER}"
+          stamp="${BASE_VERSION:-0.0.1}-dev.$((RUN_NUMBER % 99))"
           pnpm install --frozen-lockfile
           pnpm run typecheck
-          node scripts/set-app-version.mjs "$version"
+          node scripts/set-app-version.mjs "$stamp"
           pnpm run prebuild
 
           signing=debug
