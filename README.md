@@ -31,7 +31,7 @@ Anyone who has to show a specific image to another person, quickly and in person
 
 ## Get it
 
-Android APKs are built by CI and attached to [GitHub Releases](https://github.com/HagiCode-org/image-widget/releases): stable versions when a release is published, and a rolling `dev` pre-release for every change on `main`. These are sideloaded APKs. There is no store listing yet, and the final product name is not decided.
+Android APKs are built by CI and attached to [GitHub Releases](https://github.com/HagiCode-org/image-widget/releases): stable versions when a release is published, and a rolling `dev` pre-release for every change under `app/` on `main`. These are sideloaded APKs. There is no store listing yet, and the final product name is not decided.
 
 After installing, open the app and choose your images. Then long-press the home screen, open **Widgets**, and pick **Image Widget**.
 
