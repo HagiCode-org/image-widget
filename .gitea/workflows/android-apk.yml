@@ -92,6 +92,33 @@ jobs:
             # the keystore is inside $work, which the EXIT trap above removes
           fi
           echo "signing: ${signing}"
+          # Maven repositories through the LAN Nexus proxies first (the original repositories stay as the
+          # fallback): the direct connections to Maven Central failed with "No route to host" in a parallel build.
+          if curl -fsS -m 10 -o /dev/null "http://192.168.50.148:30451/service/rest/v1/status"; then
+            mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+            cat > "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/nexus-mirror.gradle" <<'GRADLE'
+          def nexusRepos = ['google-maven-proxy', 'maven-central', 'gradle-plugins-proxy']
+          def addNexus = { RepositoryHandler repos ->
+            nexusRepos.each { id ->
+              repos.maven {
+                name = "nexus-${id}"
+                url = uri("http://192.168.50.148:30451/repository/${id}/")
+                allowInsecureProtocol = true
+              }
+            }
+          }
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              addNexus(delegate)
+              gradlePluginPortal()
+            }
+          }
+          allprojects {
+            buildscript.repositories { addNexus(delegate) }
+            repositories { addNexus(delegate) }
+          }
+          GRADLE
+          fi
           # The container has no working IPv6; Java must not try it (the plugin portal then looks unreachable).
           export JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true
           ok=0
