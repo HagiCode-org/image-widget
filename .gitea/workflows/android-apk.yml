@@ -92,7 +92,14 @@ jobs:
             # the keystore is inside $work, which the EXIT trap above removes
           fi
           echo "signing: ${signing}"
-          (cd android && ./gradlew :app:assembleRelease --no-daemon)
+          # The container has no working IPv6; Java must not try it (the plugin portal then looks unreachable).
+          export JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true
+          ok=0
+          for attempt in 1 2 3; do
+            if (cd android && ./gradlew :app:assembleRelease --no-daemon --refresh-dependencies); then ok=1; break; fi
+            echo "gradle attempt ${attempt} failed"; sleep 20
+          done
+          test "$ok" = 1
 
           apk=android/app/build/outputs/apk/release/app-release.apk
           test -s "$apk"
