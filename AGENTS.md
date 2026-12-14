@@ -46,7 +46,7 @@ CI release builds (`android-build.yml`) run `pnpm run prebuild` and then Gradle 
 - On some launchers, taps just after the widget is added, or while its resize handles are showing, count as resizes. Test on a real device before you call a tap bug fixed.
 - Timed rotation is not built. Images switch on tap only.
 - Android only. There is no iOS target.
-- Dev builds take a number N from `X.Y.Z-dev.N`, and `app/app.config.ts` throws when N is above 98. The Gitea workflow wraps the run number with `% 99`. `.github/workflows/release-dev.yml` passes the raw `github.run_number`, so it fails once that number passes 98.
+- Version code is `major*100000000 + minor*1000000 + patch*10000 + N` (N is 9999 for a stable release, the run number for `X.Y.Z-dev.N`). `app/app.config.ts` throws when N is above 9998, major above 20, or minor or patch above 99. The Gitea workflow numbers dev builds from the newest `vX.Y.Z` tag with the patch + 1 (no tag: `0.0.1`) and stamps the app with the same full version; `.github/workflows/release-dev.yml` passes the raw `github.run_number`.
 
 ## Git workflow
 

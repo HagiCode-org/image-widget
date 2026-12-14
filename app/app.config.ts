@@ -20,17 +20,19 @@ const widgetConfig: WithAndroidWidgetsParams = {
   ],
 };
 
-// Android versionCode from the version: X.Y.Z -> XXYYZZ99, X.Y.Z-dev.N -> XXYYZZNN (N < 99).
+// Android versionCode from the version: X.Y.Z -> XXYYZZ9999, X.Y.Z-dev.N -> XXYYZZNNNN (N <= 9998).
 // Stable builds always outrank the dev builds of the same version, and both stay above the
-// last EAS-issued versionCode (4). Expects X, Y and Z each below 100.
+// last EAS-issued versionCode (4) and above every code of the earlier XXYYZZNN scheme (the same
+// X.Y.Z gives a larger number now). Expects X <= 20 and Y and Z each below 100, which keeps the
+// code under Android's limit of 2147483647.
 function versionCodeFor(version: string): number {
   const match = /^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?$/.exec(version);
   if (!match) throw new Error(`Unsupported version for versionCode: ${version}`);
   const [major, minor, patch] = match.slice(1, 4).map(Number);
   const isDev = match[4] !== undefined;
-  const build = isDev ? Number(match[4]) : 99;
-  if (minor > 99 || patch > 99 || (isDev && build > 98)) throw new Error(`versionCode range exceeded for version: ${version}`);
-  return major * 1_000_000 + minor * 10_000 + patch * 100 + build;
+  const build = isDev ? Number(match[4]) : 9999;
+  if (major > 20 || minor > 99 || patch > 99 || (isDev && build > 9998)) throw new Error(`versionCode range exceeded for version: ${version}`);
+  return major * 100_000_000 + minor * 1_000_000 + patch * 10_000 + build;
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
