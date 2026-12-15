@@ -57,6 +57,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     ['react-native-android-widget', widgetConfig],
     'expo-image-picker',
+    // Launch splash: the picture-card mark on the brand blue, replacing Expo's default grid image.
+    // splash-icon.png is the icon's card stack on a transparent canvas (cut from the icon master).
+    ['expo-splash-screen', { image: './assets/icon/splash-icon.png', imageWidth: 240, backgroundColor: '#0080FF', resizeMode: 'contain' }],
     // Signs release builds with the CI upload keystore; see plugins/with-release-signing.js.
     './plugins/with-release-signing',
     // The scanner needs the camera only; no microphone.
