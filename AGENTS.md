@@ -15,9 +15,10 @@ Guide for AI agents working in this repository. The human-facing overview is in 
 - `spikes/`: throwaway Expo prototypes that tested the widget approach, with results in `spikes/README.md`. CI does not build them. Do not import from them into `app/`.
 - `PRODUCT.md`, `DESIGN.md`: product intent and visual design. Read them before a UI change.
 - `docs/screenshots/`: images referenced by `README.md`.
+- `docs/play-store/`: Google Play listing copy (`store-listing.md`, pasted into Play Console), with its feature graphic and screenshots.
 - `.github/workflows/`: `android-build.yml` (reusable Android build), `release-dev.yml` (rolling `dev` pre-release on pushes to `main` that touch `app/`), `release-stable.yml` (runs when a release is published; builds the AAB and APK, attaches them to the release and uploads the AAB to Google Play when the `PLAY_SERVICE_ACCOUNT_JSON` secret is set).
 - `distribution/whatsnew/`: Play "What's new" text, `whatsnew-en-US` and `whatsnew-zh-CN`, at most 500 characters each. `release-stable.yml` uploads the copy at the release tag, so update both files before you tag a stable release.
-- `.gitea/workflows/android-apk.yml`: manual (`workflow_dispatch`) APK build on the `local-android` runner. It publishes a Gitea Generic Package `image-widget-android`, version `<base>-dev.<run number>`.
+- `.gitea/workflows/android-apk.yml`: APK build on the `local-android` runner, run on every push to `main` and on manual `workflow_dispatch`. It publishes a Gitea Generic Package `image-widget-android`, version `<base>-dev.<run number>`.
 - `.gitea/workflows/sync-main.yml`: keeps GitHub's `main` equal to the local `main`, fast-forward only.
 
 ## Commands
@@ -47,7 +48,7 @@ CI release builds (`android-build.yml`) run `pnpm run prebuild` and then Gradle 
 - On some launchers, taps just after the widget is added, or while its resize handles are showing, count as resizes. Test on a real device before you call a tap bug fixed.
 - Timed rotation is not built. Images switch on tap only.
 - Android only. There is no iOS target.
-- Version code is `major*100000000 + minor*1000000 + patch*10000 + N` (N is 9999 for a stable release, the run number for `X.Y.Z-dev.N`). `app/app.config.ts` throws when N is above 9998, major above 20, or minor or patch above 99. The Gitea workflow numbers dev builds from the newest `vX.Y.Z` tag with the patch + 1 (no tag: `0.0.1`) and stamps the app with the same full version; `.github/workflows/release-dev.yml` passes the raw `github.run_number`.
+- Version code is `major*100000000 + minor*1000000 + patch*10000 + N` (N is 9999 for a stable release, the run number for `X.Y.Z-dev.N`). `app/app.config.ts` throws when N is above 9998, major above 20, or minor or patch above 99. The Gitea workflow numbers dev builds from the newest `vX.Y.Z` tag with the patch + 1 (no tag: `0.0.1`) and stamps the app with the same full version. A manual run pre-fills `base_version` with `0.0.1`, so clear that input to get the tag rule. `.github/workflows/release-dev.yml` passes the raw `github.run_number`.
 
 ## Git workflow
 
