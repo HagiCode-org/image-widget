@@ -1,2 +1,3 @@
 skillKits:
 - mobile
+- hagicode-extend: { workflow: local-hub-source }
