@@ -52,4 +52,4 @@ CI release builds (`android-build.yml`) run `pnpm run prebuild` and then Gradle 
 
 ## Git workflow
 
-This repository uses the `local-hub-source` form (`metadata.workflow` in the MonoSpecs manifest). `origin` is the local hub; `github` is the public host. Commit on `main` and run `git push origin main`. The `sync-main` workflow relays `main` to GitHub. Do not push to the `github` remote and do not force-push.
+This repository uses the `local-hub-source` form (`hagicode-extend` `workflow` in this repository's `.hagicode/project.yaml`). `origin` is the local hub; `github` is the public host. Commit on `main` and run `git push origin main`. The `sync-main` workflow relays `main` to GitHub. Do not push to the `github` remote and do not force-push.
