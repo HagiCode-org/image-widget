@@ -1,2 +1,5 @@
 minimumReleaseAgeExclude:
   - expo-file-system@58.0.18
+# Security 2026-12-30: domutils <4.1.0 comes in through react-native-svg > css-select 5; css-select 7 is on domutils 4.
+overrides:
+  css-select@^5.0.0: ^7.0.0
